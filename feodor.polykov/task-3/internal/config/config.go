@@ -8,6 +8,8 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+var errMissingConfigFields = errors.New("both input-file and output-file must be provided in config")
+
 type AppConfig struct {
 	InputPath  string `yaml:"input-file"`
 	OutputPath string `yaml:"output-file"`
@@ -26,7 +28,7 @@ func ReadConfig(filePath string) (*AppConfig, error) {
 	}
 
 	if appCfg.InputPath == "" || appCfg.OutputPath == "" {
-		return nil, errors.New("both input-file and output-file must be provided in config")
+		return nil, errMissingConfigFields
 	}
 
 	return &appCfg, nil
