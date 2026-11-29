@@ -23,6 +23,7 @@ func ParseXML(filePath string) (*XMLData, error) {
 	if err != nil {
 		return nil, fmt.Errorf("could not open XML file: %w", err)
 	}
+
 	defer func() { _ = file.Close() }()
 
 	decoder := xml.NewDecoder(file)
