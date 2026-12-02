@@ -9,9 +9,9 @@ import (
 )
 
 type XMLCurrency struct {
-	NumCode  int    `xml:"NumCode"`
-	CharCode string `xml:"CharCode"`
-	Value    string `xml:"Value"`
+	NumCode  int       `xml:"NumCode"`
+	CharCode string    `xml:"CharCode"`
+	Value    RateValue `xml:"Value"`
 }
 
 type XMLData struct {
