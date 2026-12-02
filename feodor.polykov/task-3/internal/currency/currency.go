@@ -10,11 +10,14 @@ type RateValue float64
 
 func (v *RateValue) UnmarshalText(text []byte) error {
 	str := strings.ReplaceAll(string(text), ",", ".")
+
 	f, err := strconv.ParseFloat(str, 64)
 	if err != nil {
 		return fmt.Errorf("invalid rate value: %w", err)
 	}
+
 	*v = RateValue(f)
+
 	return nil
 }
 
