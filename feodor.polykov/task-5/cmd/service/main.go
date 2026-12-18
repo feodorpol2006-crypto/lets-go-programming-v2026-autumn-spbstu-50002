@@ -37,11 +37,12 @@ func main() {
 		}
 	}
 
-	for i := 0; i < len(items); i++ {
+	for i := range len(items) {
 		val, err := pipe.Recv("result")
 		if err != nil {
 			log.Fatal(err)
 		}
+
 		log.Print(val)
 	}
 

@@ -12,7 +12,7 @@ func (f *Flow) Send(input string, data string) error {
 	f.sendMu.RLock()
 	defer f.sendMu.RUnlock()
 
-	ch, exists := f.chans[input]
+	inputChannel, exists := f.chans[input]
 	if !exists {
 		return errNoChannel
 	}
@@ -26,23 +26,24 @@ func (f *Flow) Send(input string, data string) error {
 	select {
 	case <-f.stopCh:
 		return errRunStopped
-	case ch <- data:
+	case inputChannel <- data:
 		return nil
 	}
 }
 
 func (f *Flow) Recv(output string) (string, error) {
 	f.sendMu.RLock()
-	ch, exists := f.chans[output]
+	outputChannel, exists := f.chans[output]
 	f.sendMu.RUnlock()
 
 	if !exists {
 		return "", errNoChannel
 	}
 
-	val, ok := <-ch
+	value, ok := <-outputChannel
 	if !ok {
 		return "undefined", nil
 	}
-	return val, nil
+
+	return value, nil
 }
