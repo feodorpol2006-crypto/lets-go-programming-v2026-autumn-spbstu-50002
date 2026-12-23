@@ -1,7 +1,6 @@
 package db_test
 
 import (
-	"database/sql"
 	"errors"
 	"testing"
 
@@ -15,28 +14,15 @@ var (
 	errRows  = errors.New("rows failed")
 )
 
-func openMock(t *testing.T) (*sql.DB, sqlmock.Sqlmock) {
-	t.Helper()
-
-	database, mock, err := sqlmock.New(
-		sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual),
-	)
-	require.NoError(t, err)
-
-	t.Cleanup(func() {
-		_ = database.Close()
-	})
-
-	return database, mock
-}
-
 func TestGetNames(t *testing.T) {
 	t.Parallel()
 
 	t.Run("success", func(t *testing.T) {
 		t.Parallel()
 
-		database, mock := openMock(t)
+		database, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual))
+		require.NoError(t, err)
+		defer database.Close()
 
 		rows := sqlmock.NewRows([]string{"name"}).
 			AddRow("Anna").
@@ -54,7 +40,10 @@ func TestGetNames(t *testing.T) {
 	t.Run("query error", func(t *testing.T) {
 		t.Parallel()
 
-		database, mock := openMock(t)
+		database, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual))
+		require.NoError(t, err)
+		defer database.Close()
+
 		expected := errQuery
 
 		mock.ExpectQuery("SELECT name FROM users").WillReturnError(expected)
@@ -69,7 +58,9 @@ func TestGetNames(t *testing.T) {
 	t.Run("scan error", func(t *testing.T) {
 		t.Parallel()
 
-		database, mock := openMock(t)
+		database, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual))
+		require.NoError(t, err)
+		defer database.Close()
 
 		rows := sqlmock.NewRows([]string{"name"}).AddRow(nil)
 		mock.ExpectQuery("SELECT name FROM users").WillReturnRows(rows)
@@ -84,7 +75,10 @@ func TestGetNames(t *testing.T) {
 	t.Run("rows error", func(t *testing.T) {
 		t.Parallel()
 
-		database, mock := openMock(t)
+		database, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual))
+		require.NoError(t, err)
+		defer database.Close()
+
 		expected := errRows
 
 		rows := sqlmock.NewRows([]string{"name"}).
@@ -109,7 +103,9 @@ func TestGetUniqueNames(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
 		t.Parallel()
 
-		database, mock := openMock(t)
+		database, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual))
+		require.NoError(t, err)
+		defer database.Close()
 
 		rows := sqlmock.NewRows([]string{"name"}).
 			AddRow("Anna").
@@ -128,7 +124,10 @@ func TestGetUniqueNames(t *testing.T) {
 	t.Run("query error", func(t *testing.T) {
 		t.Parallel()
 
-		database, mock := openMock(t)
+		database, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual))
+		require.NoError(t, err)
+		defer database.Close()
+
 		expected := errQuery
 
 		mock.ExpectQuery("SELECT DISTINCT name FROM users").WillReturnError(expected)
@@ -143,7 +142,9 @@ func TestGetUniqueNames(t *testing.T) {
 	t.Run("scan error", func(t *testing.T) {
 		t.Parallel()
 
-		database, mock := openMock(t)
+		database, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual))
+		require.NoError(t, err)
+		defer database.Close()
 
 		rows := sqlmock.NewRows([]string{"name"}).AddRow(nil)
 		mock.ExpectQuery("SELECT DISTINCT name FROM users").WillReturnRows(rows)
@@ -158,7 +159,10 @@ func TestGetUniqueNames(t *testing.T) {
 	t.Run("rows error", func(t *testing.T) {
 		t.Parallel()
 
-		database, mock := openMock(t)
+		database, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual))
+		require.NoError(t, err)
+		defer database.Close()
+
 		expected := errRows
 
 		rows := sqlmock.NewRows([]string{"name"}).
